@@ -1,0 +1,21 @@
+// Network timing of one fresh search route in the client.
+import { xpui } from "./cdp.mjs";
+import { readFileSync } from "node:fs";
+const s = await xpui(Number(readFileSync(new URL("port.txt", import.meta.url), "utf8")));
+await s.eval(`window.__strataDesk.open("/search", true)`);
+await new Promise((r) => setTimeout(r, 1500));
+const reqs = new Map();
+const t0 = Date.now();
+s.on("Network.requestWillBeSent", (p) => reqs.set(p.requestId, { url: p.request.url.slice(0, 110), sent: Date.now() - t0 }));
+s.on("Network.loadingFinished", (p) => { const r = reqs.get(p.requestId); if (r) r.done = Date.now() - t0; });
+s.on("Network.loadingFailed", (p) => { const r = reqs.get(p.requestId); if (r) r.failed = Date.now() - t0; });
+await s.send("Network.enable", {});
+const q = process.argv[2] ?? "glass harmonica";
+const routed = Date.now() - t0;
+await s.eval(`window.__strataDesk.open("/search/" + encodeURIComponent(${JSON.stringify(q)}), true)`);
+const shown = await s.eval(`new Promise((done) => { const m = document.querySelector(".main-view-container"); const t = performance.now(); let saw = false; const tick = () => { const l = !!m.querySelector('[data-testid="loading-page"]'); if (l) saw = true; if (saw && !l && m.querySelector('[data-testid="title"]')) return done(Math.round(performance.now() - t)); if (performance.now() - t > 6000) return done("timeout"); requestAnimationFrame(tick); }; requestAnimationFrame(tick); })`, 10000);
+await new Promise((r) => setTimeout(r, 300));
+console.log("routed at", routed, "results after", shown, "ms");
+for (const r of reqs.values()) if (!/\.(png|jpg|jpeg|webp|svg|woff2?)(\?|$)/.test(r.url) && !/i\.scdn|mosaic|image/.test(r.url)) console.log(JSON.stringify(r));
+await s.send("Network.disable", {});
+s.close();

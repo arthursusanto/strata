@@ -1,0 +1,266 @@
+.lyrics-region {
+  position: absolute;
+  left: calc(var(--np-left) + var(--art) + var(--np-gap));
+  width: var(--lyr-w);
+  top: var(--np-top);
+  bottom: var(--np-bottom);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-style: italic;
+  opacity: 1;
+  transition: opacity var(--dur-mid) ease;
+}
+.lyrics-region--portrait {
+  left: var(--lyr-left-portrait);
+  width: var(--lyr-w-portrait);
+}
+.lyrics-region--dim {
+  opacity: 0.45;
+}
+
+.lyrics-scroll {
+  position: relative; /* line offsetTop is measured against the scroller, not the region */
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Gutter: italic overhangs and the glow never reach the scrollbar. */
+  padding-right: calc(24px * var(--ui));
+  /* A vertical scroller clips horizontally too: this gutter, pulled back out
+     by the margin, keeps left overhangs (ƒ, j, y) and the glow visible. */
+  padding-left: calc(24px * var(--ui));
+  margin-left: calc(-24px * var(--ui));
+  mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 88%, transparent 100%);
+}
+.lyrics-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.lyrics-pad {
+  height: 42%;
+}
+
+.lyric-line {
+  cursor: pointer;
+  transition:
+    color 700ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    opacity 700ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    text-shadow 700ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.lyric-line--active {
+  transition-duration: 450ms, 450ms, 450ms;
+}
+/* Opacity must snap, not ease: the sweep's dim side (0.34 alpha) takes over
+   the context dimness (≈0.30), so easing parent opacity from 0.3 drops the
+   line to ~0.12 for a beat. Leaving the active state still gets the base
+   700ms release: transition settings come from the element's new state. */
+.lyric-line--wordfill {
+  transition-property: color, text-shadow;
+  transition-duration: 450ms, 450ms;
+}
+.lyric-line--ctx {
+  font-size: calc(24px * var(--ui));
+  line-height: 1.5;
+  margin-top: calc(20px * var(--ui));
+  color: #fff;
+}
+.lyric-line--da1 {
+  opacity: 0.34;
+}
+.lyric-line--da2 {
+  opacity: 0.26;
+}
+.lyric-line--db1 {
+  opacity: 0.3;
+}
+.lyric-line--db2 {
+  opacity: 0.22;
+}
+.lyric-line--dfar {
+  opacity: 0.16;
+}
+.lyric-line--ctx:hover {
+  opacity: 0.55;
+}
+/* Same size as context lines: a size change re-wraps the line mid-read. */
+.lyric-line--active {
+  font-size: calc(24px * var(--ui));
+  line-height: 1.5;
+  margin-top: calc(20px * var(--ui));
+  text-shadow: 0 0 calc(36px * var(--ui)) var(--acc-glow);
+  cursor: default;
+}
+.lyric-line--lit {
+  color: var(--acc-lyric);
+}
+
+/* Gradient-clipped text paints about a quarter less ink than plain-color
+   text, so switching between the two reads as a weight change: every line
+   of a lyric uses it for the line's whole life. */
+.lyric-sweep {
+  -webkit-background-clip: text;
+  background-clip: text;
+  /* Not `color: transparent`: `color` must stay inherited so the --solid
+     variant's currentColor background keeps the parent's color. */
+  -webkit-text-fill-color: transparent;
+  /* The text only paints inside this box, and italic glyphs reach past
+     their advance (Plex Serif Italic: up to 0.18em, f and ƒ). The padding
+     gives them room and the equal negative margin cancels it in layout.
+     `clone` repeats both on every wrapped fragment: with the default `slice`
+     a wrap point has no padding and cuts the glyph. */
+  padding: 0.1em 0.25em;
+  margin: -0.1em -0.25em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.lyric-sweep--solid {
+  background-color: currentColor;
+}
+
+.lyric-piece {
+  /* The clip box of .lyric-sweep, but no background-clip: a text clip is
+     painted from the element's descendants, and the moving copies would
+     repaint it every frame. */
+  padding: 0.1em 0.25em;
+  margin: -0.1em -0.25em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  -webkit-text-fill-color: transparent;
+  position: relative;
+  z-index: 0; /* .lyric-windows (z-index -1) paints under its text */
+}
+/* The windows reach up to a clip box's width past it; unclipped they let the
+   lyrics scroller scroll sideways, and repainted it as they moved. */
+.lyric-windows {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  /* The line's color and glow fades must not reach the copies: they would
+     repaint them. */
+  color: transparent;
+  text-shadow: none;
+  pointer-events: none;
+}
+.lyric-window {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  overflow: clip;
+  /* translate, not transform: will-change: transform drops the subpixel
+     offset the text lies at, shifting the copy up to a device pixel off the
+     context lines' rasterization. */
+  will-change: translate;
+}
+.lyric-window--dim {
+  left: 0;
+  width: 100%;
+}
+.lyric-window--lit {
+  right: 100%;
+  width: 100%;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - var(--sweep-ramp, 0px)), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - var(--sweep-ramp, 0px)), transparent);
+}
+/* 0.25em/0.1em: the piece's clip box padding. The piece's transparent fill
+   is inherited, so the copy sets its own. */
+.lyric-copy {
+  position: absolute;
+  top: calc(0.1em + var(--sweep-dy, 0px));
+  white-space: nowrap;
+  will-change: translate;
+  -webkit-text-fill-color: currentColor;
+}
+.lyric-window--dim > .lyric-copy {
+  left: 0.25em;
+}
+.lyric-window--lit > .lyric-copy {
+  left: calc(100% + 0.25em);
+}
+.lyric-window--dim > .lyric-copy {
+  color: rgba(255, 255, 255, 0.34);
+}
+.lyric-window--lit > .lyric-copy {
+  color: var(--acc-lyric);
+}
+
+.lyrics-plain {
+  max-height: 100%;
+  overflow-y: auto;
+  font-size: calc(20px * var(--ui));
+  color: var(--t-55);
+  line-height: 1.8;
+  padding-right: calc(24px * var(--ui));
+  padding-left: calc(24px * var(--ui));
+  margin-left: calc(-24px * var(--ui));
+  mask-image: linear-gradient(180deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+}
+
+.lyrics-sync-flash {
+  position: absolute;
+  left: 0;
+  top: 24px;
+  z-index: 2;
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-size: calc(11px * var(--ui));
+  color: var(--acc-chip);
+  background: var(--acc-btn-bg);
+  border: 1px solid var(--acc-ring-soft);
+  border-radius: 7px;
+  padding: 4px 9px;
+  pointer-events: none;
+}
+
+.lyrics-caption {
+  position: absolute;
+  left: 0;
+  bottom: calc(8px * var(--ui));
+  font-size: calc(9.5px * var(--ui));
+  font-family: var(--font-mono);
+  font-style: normal;
+  color: var(--acc-caption);
+}
+.lyrics-caption--plain {
+  color: var(--t-35);
+}
+
+.lyrics-none {
+  font-style: normal;
+  font-family: var(--font-ui);
+}
+.lyrics-none__glyph {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: calc(44px * var(--ui));
+  color: rgba(255, 255, 255, 0.16);
+}
+.lyrics-none__title {
+  font-size: calc(15px * var(--ui));
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.6);
+  margin-top: calc(2px * var(--ui));
+}
+.lyrics-none__help {
+  font-size: calc(12px * var(--ui));
+  color: var(--t-35);
+  margin-top: calc(8px * var(--ui));
+  line-height: 1.6;
+  max-width: calc(300px * var(--ui));
+}
+.lyrics-none__retry {
+  font: inherit;
+  font-weight: 600;
+  color: var(--acc-link);
+}
+.lyrics-none__retry:hover {
+  color: var(--acc-link-hover);
+}
+
+.lyrics-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: calc(20px * var(--ui));
+}

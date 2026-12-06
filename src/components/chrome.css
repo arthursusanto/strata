@@ -1,0 +1,73 @@
+.drag-strip {
+  position: absolute;
+  zoom: var(--chrome);
+  top: 0;
+  left: 0;
+  right: 160px; /* keep the window-control cluster clickable */
+  height: 18px;
+  z-index: 40;
+}
+
+/* Height matches the top bar's 28px buttons, so the text centers on their
+   line. */
+.top-clock {
+  position: absolute;
+  zoom: var(--chrome);
+  top: 20px;
+  left: 32px;
+  z-index: 5;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: rgba(255, 255, 255, 0.82);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.top-right-bar {
+  position: absolute;
+  zoom: var(--chrome);
+  top: 20px;
+  right: 32px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* Below the overlay dim layer and .pop-catch: with a popover open, a click
+     on a top-bar icon only closes the popover. */
+  z-index: 5;
+}
+.top-right-bar__divider {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.14);
+  margin: 0 4px;
+}
+
+.win-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.win-controls__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+.win-controls__btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+.win-controls__btn--max {
+  font-size: 11px;
+}
