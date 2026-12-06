@@ -1,0 +1,139 @@
+/* The lyrics version picker (LyricsVersions.tsx). The caption keeps the
+   .lyrics-caption geometry (lyrics.css); the menu opens upward from it. */
+
+.lyr-ver__caption {
+  /* A real button laid out exactly like the caption text it replaces. */
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  z-index: 3;
+}
+.lyr-ver__caption:hover {
+  color: var(--t-70);
+}
+/* Synced lyrics carry no permanent caption (owner): it shows while the
+   pointer is over the lyrics, or when it has keyboard focus. Plain opacity,
+   no transition — it simply appears (animations are off on the owner's
+   machine either way). */
+.lyr-ver__caption--quiet {
+  opacity: 0;
+}
+.lyrics-region:hover .lyr-ver__caption--quiet,
+.lyr-ver__caption--quiet:focus-visible,
+.lyr-ver__caption--open {
+  opacity: 1;
+}
+.lyr-ver__caption--open {
+  z-index: 31;
+}
+
+/* Click-away catch layer (a house catch layer, like .menu-catch). It and the
+   menu live in the document body (a portal), above everything in the app:
+   the lyrics column is a stacking context while dimmed. */
+.lyr-ver__catch {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  cursor: default;
+}
+
+/* Placed over the lyrics column's bottom-left (LyricsVersions.tsx measures
+   it): `left`, the column's distance from the window bottom, its width. */
+.lyr-ver__menu {
+  position: fixed;
+  bottom: calc(var(--lyr-ver-bottom) + 28px * var(--ui));
+  z-index: 31;
+  width: calc(320px * var(--ui));
+  max-width: var(--lyr-ver-width);
+  max-height: calc(300px * var(--ui));
+  overflow-y: auto;
+  padding: calc(5px * var(--ui));
+  border-radius: 10px;
+  background: var(--menu-glass);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
+  font-family: var(--font-ui);
+  font-style: normal;
+}
+.lyr-ver__head {
+  font-size: calc(9.5px * var(--ui));
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--acc-eyebrow);
+  padding: calc(6px * var(--ui)) calc(10px * var(--ui)) calc(4px * var(--ui));
+}
+.lyr-ver__note {
+  font-size: calc(11.5px * var(--ui));
+  color: var(--t-42);
+  padding: calc(7px * var(--ui)) calc(10px * var(--ui));
+}
+.lyr-ver__retry {
+  font: inherit;
+  font-weight: 600;
+  color: var(--acc-link);
+}
+.lyr-ver__retry:hover {
+  color: var(--acc-link-hover);
+}
+.lyr-ver__item {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  grid-template-areas: "name kind fit" "tags tags tags";
+  column-gap: calc(8px * var(--ui));
+  align-items: baseline;
+  width: 100%;
+  text-align: left;
+  padding: calc(7px * var(--ui)) calc(10px * var(--ui));
+  border-radius: 6px;
+  font-size: calc(12px * var(--ui));
+  color: var(--t-85);
+  cursor: pointer;
+}
+.lyr-ver__item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.lyr-ver__item--on {
+  color: var(--acc-chip);
+  background: var(--acc-btn-bg);
+}
+.lyr-ver__item--on:hover {
+  background: var(--acc-btn-bg-hover);
+}
+.lyr-ver__name {
+  grid-area: name;
+  font-weight: 500;
+}
+.lyr-ver__kind {
+  grid-area: kind;
+  color: var(--t-55);
+}
+.lyr-ver__item--on .lyr-ver__kind {
+  color: inherit;
+}
+.lyr-ver__fit {
+  grid-area: fit;
+  justify-self: end;
+  font-family: var(--font-mono);
+  font-size: calc(10.5px * var(--ui));
+  color: var(--t-55);
+  font-variant-numeric: tabular-nums;
+}
+.lyr-ver__tags {
+  grid-area: tags;
+  display: flex;
+  gap: calc(6px * var(--ui));
+}
+.lyr-ver__tags:empty {
+  display: none;
+}
+.lyr-ver__tag {
+  margin-top: calc(3px * var(--ui));
+  font-size: calc(9.5px * var(--ui));
+  letter-spacing: 0.06em;
+  color: var(--t-45);
+}
+.lyr-ver__tag--warn {
+  color: var(--warn-text);
+}

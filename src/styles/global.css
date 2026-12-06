@@ -1,0 +1,399 @@
+/* ============================================================
+   Strata design system — tokens + base + shared primitives
+   ============================================================ */
+
+/* ---- Tokens ------------------------------------------------ */
+:root {
+  /* Accent family — album-art-derived at runtime (see ui/palette.ts).
+     Defaults are the design's cyan family. */
+  --acc-fill: #5ecdff;            /* controls / fills */
+  --acc-chip: #aee4ff;            /* chips / highlights */
+  --acc-lyric: #dff3ff;           /* active lyric text */
+  --acc-eyebrow: rgba(140, 220, 255, 0.7);
+  --acc-link: #8fd4ff;
+  --acc-link-hover: #c0e7ff;
+  --acc-glow: rgba(94, 205, 255, 0.3);       /* lyric text-shadow */
+  --acc-glow-strong: rgba(111, 215, 255, 0.55);
+  --acc-ring: rgba(94, 205, 255, 0.45);      /* focus ring / input border */
+  --acc-ring-soft: rgba(94, 205, 255, 0.12);
+  --acc-btn-bg: rgba(94, 205, 255, 0.14);    /* active toggle bg */
+  --acc-btn-bg-hover: rgba(94, 205, 255, 0.24);
+  --acc-row-bg: rgba(94, 205, 255, 0.08);    /* current-track row tint */
+  --acc-grad-hi: #aee4ff;
+  --acc-grad-lo: #4fb2e8;
+  --acc-grad-shadow: rgba(79, 178, 232, 0.25);
+  --acc-ink: #06202e;                        /* text on accent gradient */
+  --acc-caption: rgba(140, 220, 255, 0.5);
+
+  /* Status */
+  --ok: #7ee2a8;
+  --warn: #f0b56b;
+  --warn-text: #ffd9a8;
+  --danger: #ff7d7d;
+  --danger-text: #ffd6d6;
+
+  /* Surfaces */
+  /* The design's .82 window glass assumed a desktop wallpaper behind native
+     vibrancy. Our backdrop is an album-coloured field, so the glass is much
+     lighter — the art's color does the work. */
+  --window-glass: rgba(13, 16, 22, 0.35);
+  --panel-glass: rgba(14, 20, 30, 0.85);
+  --card-glass: rgba(20, 25, 34, 0.6);
+  --overlay-glass: rgba(16, 21, 30, 0.82);
+  --menu-glass: rgba(20, 26, 36, 0.97);
+  --border-soft: rgba(255, 255, 255, 0.1);
+  --border-mid: rgba(255, 255, 255, 0.13);
+  --border-strong: rgba(255, 255, 255, 0.15);
+
+  /* Text */
+  --t-100: #fff;
+  --t-85: rgba(255, 255, 255, 0.85);
+  --t-70: rgba(255, 255, 255, 0.7);
+  --t-58: rgba(255, 255, 255, 0.58);
+  --t-55: rgba(255, 255, 255, 0.55);
+  --t-45: rgba(255, 255, 255, 0.45);
+  --t-42: rgba(255, 255, 255, 0.42);
+  --t-35: rgba(255, 255, 255, 0.35);
+  --t-28: rgba(255, 255, 255, 0.28);
+
+  /* Type */
+  --font-ui: "IBM Plex Sans", system-ui, sans-serif;
+  --font-serif: "IBM Plex Serif", Georgia, serif;
+  --font-mono: ui-monospace, Menlo, Consolas, monospace;
+
+  /* Motion */
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 200ms;
+  --dur-mid: 300ms;
+  --dur-drawer: 340ms;
+
+  /* Layout scale. The design was drawn for the 1000×720 default window; the
+     whole composition follows the window from there, tracking whichever of
+     width and height is tighter (`--ui` is a plain number: 1 at the default,
+     0.72 at the 720×520 minimum, capped at 1.9 for a 4K panel). Every px in
+     the now-playing composition is `calc(<design px> * var(--ui))`.
+     `tan(atan2(a, b))` is `a / b` as a plain number: dividing two lengths
+     directly needs Chromium 140+, and an engine that cannot parse `--ui`
+     would drop every declaration built on it (the drawer would land over
+     the art); the trig form parses on every WebView2 since 2023. */
+  --ui: clamp(0.72, min(tan(atan2(100vw, 1000px)), tan(atan2(100vh, 720px))), 1.9);
+  /* Chrome — top bar, transport, peek drawer, overlays — is zoomed by this
+     instead: it never shrinks below the designed hit sizes, and it stops
+     growing at 1.5× where the composition keeps going (44px buttons at 1.9×
+     read as toy-sized controls). */
+  --chrome: clamp(1, var(--ui), 1.5);
+  /* Fixed chrome extents the composition keeps clear of (designed sizes). */
+  --topbar-h: calc(48px * var(--chrome)); /* 20 inset + 28 buttons */
+  --transport-h: calc(97px * var(--chrome));
+  --peek-sliver: 34px; /* the tucked drawer's visible edge — a hit target, never scaled */
+  /* The now-playing composition: art column + lyrics column, one group.
+     Vertical band between the chrome; horizontally the lyrics fill what is
+     left of the sliver up to a readable 30em (720px at the 24px lyric size)
+     — while they are width-bound the art keeps the designed 64px left gutter;
+     once they hit their maximum the pair centres with symmetric gutters. */
+  --np-top: calc(var(--topbar-h) + 16px * var(--ui));
+  --np-bottom: calc(var(--transport-h) + 15px * var(--ui));
+  --art: calc(302px * var(--ui));
+  --np-gap: calc(64px * var(--ui));
+  --np-gutter: calc(64px * var(--ui));
+  --lyr-max: calc(720px * var(--ui));
+  --lyr-w: min(
+    var(--lyr-max),
+    calc(100vw - var(--peek-sliver) - 14px * var(--ui) - var(--np-gutter) - var(--art) - var(--np-gap))
+  );
+  --np-left: max(
+    var(--np-gutter),
+    calc((100vw - var(--peek-sliver) - var(--art) - var(--np-gap) - var(--lyr-w)) / 2)
+  );
+  /* Portrait covers become a full-bleed left panel; the lyrics column then
+     keeps its designed 48px gap to it until it maxes out and centres in the
+     space that remains. */
+  --portrait-w: calc(400px * var(--ui));
+  --lyr-w-portrait: min(
+    var(--lyr-max),
+    calc(100vw - var(--peek-sliver) - 62px * var(--ui) - var(--portrait-w))
+  );
+  --lyr-left-portrait: calc(
+    var(--portrait-w) +
+      max(
+        48px * var(--ui),
+        (100vw - var(--peek-sliver) - var(--portrait-w) - var(--lyr-w-portrait)) / 2
+      )
+  );
+}
+
+/* ---- Base -------------------------------------------------- */
+* {
+  box-sizing: border-box;
+  -webkit-user-select: none;
+  user-select: none;
+}
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+body {
+  background: #07090f;
+  font-family: var(--font-ui);
+  color: var(--t-85);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+}
+a {
+  color: var(--acc-link);
+  text-decoration: none;
+}
+a:hover {
+  color: var(--acc-link-hover);
+}
+button {
+  font-family: inherit;
+  border: none;
+  background: none;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+}
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 2px solid var(--acc-ring);
+  outline-offset: 1px;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+/* Slim variant (peek drawer lists) */
+.slim-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.slim-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 2px;
+}
+.slim-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.28);
+  border-radius: 2px;
+}
+
+/* ---- App frame --------------------------------------------- */
+/* The window itself. Background = album-art-derived color wash (the designed
+   fallback when native vibrancy is off); the glass layer sits above it. */
+.app-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  /* `clip`, not `hidden`: a hidden-overflow box is still a scroll container,
+     and anything that calls scrollIntoView on a child (browser automation,
+     focus() into offscreen content) used to pan the whole app 282px left,
+     exposing the tucked peek drawer (audit B33). A clipped box has no
+     scroll offset at all. */
+  overflow: clip;
+  background: linear-gradient(160deg, #10131d 0%, #0b0e16 45%, #07090f 100%);
+}
+/* The album-coloured field (Backdrop.tsx), frosted by its own filter: the
+   window glass's 46px blur and 1.25x saturation, applied to the isolated
+   wash instead of as a backdrop-filter on the glass, so a field frame never
+   makes WebView2 reprocess the lyrics and other foreground content
+   (docs/PERFORMANCE_QA_2026-08-14.md). */
+.app-wash {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  filter: blur(46px) saturate(1.25);
+}
+/* The tint over the frosted field. */
+.app-glass {
+  position: absolute;
+  inset: 0;
+  background: var(--window-glass);
+}
+/* The canvas and clock, as one switch: a full-frame box, so everything in it
+   is positioned exactly as against the frame. Hidden while a Spotify page
+   covers the window (App.tsx): the page's glass frame shows the backdrop
+   alone, and nothing under it paints, so the lyric and progress clocks
+   don't keep redoing the frame's blur. Anything in the canvas that sets
+   `visibility: visible` itself would show through — the tucked peek
+   drawer's sliver does, so it is hidden here by name. (Not
+   `content-visibility`: transitions inside a skipped subtree never resolve
+   their `finished` promise, which hung the smoke harness.) */
+.scene {
+  position: absolute;
+  inset: 0;
+}
+.scene--covered,
+.scene--covered .peek--tucked .peek__diamond,
+.scene--covered .peek--tucked .peek__row {
+  visibility: hidden;
+}
+/* ---- Shared primitives ------------------------------------- */
+.eyebrow {
+  font-size: 10.5px;
+  letter-spacing: 0.24em;
+  color: var(--acc-eyebrow);
+}
+.icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  transition: background var(--dur-fast) ease;
+}
+.icon-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.icon-btn--active {
+  background: var(--acc-btn-bg);
+}
+.icon-btn--active:hover {
+  background: var(--acc-btn-bg-hover);
+}
+.grad-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  border-radius: 10px;
+  background: linear-gradient(160deg, var(--acc-grad-hi), var(--acc-grad-lo));
+  color: var(--acc-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 24px var(--acc-grad-shadow);
+  transition: filter var(--dur-fast) ease;
+  width: 100%;
+}
+.grad-btn:hover {
+  filter: brightness(1.06);
+}
+.grad-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+  filter: none;
+}
+/* Rotation is JS-driven (components/Spinner.tsx): the CSS animation never
+   played on machines with OS animation effects off, freezing the arc. */
+.spinner {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.14);
+  border-top-color: var(--acc-fill);
+}
+.spinner--sm {
+  width: 14px;
+  height: 14px;
+  border-width: 2px;
+  border-color: rgba(255, 255, 255, 0.18);
+  border-top-color: var(--acc-fill);
+}
+.shimmer {
+  background: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0.05) 40%,
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0.05) 60%
+  );
+  background-size: 720px 100%;
+  animation: st-shimmer 1.6s linear infinite;
+  border-radius: 6px;
+}
+.shimmer--soft {
+  background: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0.04) 40%,
+    rgba(255, 255, 255, 0.08) 50%,
+    rgba(255, 255, 255, 0.04) 60%
+  );
+  background-size: 720px 100%;
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
+}
+
+/* Canvas dim layer under summoned overlays (not devices/error). */
+/* Invisible catch layer under popovers: any background click closes the
+   popover and goes NO further — clicking a lyric must not also seek. */
+.pop-catch {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  cursor: default;
+}
+.dim {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  /* No backdrop-filter here: the app glass beneath is already frosted, and
+     with a panel's own blur on top this made THREE stacked full-window blur
+     surfaces — the compositor-pressure pattern behind the dropped-backdrop
+     bug. A slightly deeper plain darken reads the same. */
+  background: rgba(5, 8, 14, 0.62);
+  animation: st-fade-in var(--dur-fast) ease;
+}
+
+/* ---- Keyframes ---------------------------------------------- */
+@keyframes st-shimmer {
+  0% {
+    background-position: -360px 0;
+  }
+  100% {
+    background-position: 360px 0;
+  }
+}
+@keyframes st-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* Entrance rise. Animates the separate `translate` property, NOT `transform`:
+   several panels position themselves with base transforms (translateX(-50%)
+   centering etc.), and keyframe `transform` values REPLACE the base transform
+   for the animation's whole duration — the search panel lost its centering and
+   slid in from the right, the library panel appeared bottom-right then snapped
+   to center. `translate` composes with `transform`, so the rise rides on top
+   of whatever positioning the panel already has. */
+@keyframes st-settle-up {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* NOTE (owner decision, 2026-07-22): the OS prefers-reduced-motion setting
+   has NO say over this app's appearance — the app looks and moves the same
+   on every machine. No @media (prefers-reduced-motion) rules belong here. */

@@ -1,0 +1,394 @@
+/* The connection (spool-up) screen: one glass card over the album-tinted
+   wash, zoomed with the chrome like the onboarding cards. Nothing here is
+   CSS motion: the spinner and the entrance fade are driven per frame in JS. */
+.cx {
+  position: absolute;
+  zoom: var(--chrome);
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cx-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(70% 55% at 30% 20%, rgba(47, 143, 196, 0.16) 0%, transparent 60%),
+    radial-gradient(60% 50% at 80% 90%, rgba(84, 98, 180, 0.14) 0%, transparent 60%);
+}
+.cx-card {
+  position: relative;
+  width: 480px;
+  max-width: calc(100% - 32px);
+  /* The setup guide or a long raw error at the smallest window scrolls
+     instead of spilling, and never slides under the window controls
+     (48px each side: the top bar's inset + buttons, in chrome units). */
+  max-height: calc(100% - 96px);
+  overflow-y: auto;
+  padding: 28px 32px 20px;
+  border-radius: 16px;
+  background: var(--card-glass);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+}
+
+.cx-eyebrow {
+  font-size: 10.5px;
+  letter-spacing: 0.24em;
+  color: var(--acc-eyebrow);
+}
+.cx-eyebrow--wait {
+  color: var(--warn-text);
+  opacity: 0.8;
+}
+.cx-title {
+  font-size: 22px;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: -0.01em;
+  margin-top: 8px;
+}
+
+.cx-steps {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.cx-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.cx-step__icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+.cx-step__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--t-28);
+}
+.cx-step--problem .cx-step__dot {
+  width: 9px;
+  height: 9px;
+  border: none;
+  background: var(--warn);
+  box-shadow: 0 0 0 4px rgba(240, 181, 107, 0.16);
+}
+/* Waiting on the user: the accent, no spinner (nothing is working yet). */
+.cx-step--current .cx-step__dot {
+  width: 9px;
+  height: 9px;
+  border: none;
+  background: var(--acc-fill);
+  box-shadow: 0 0 0 4px var(--acc-ring-soft);
+}
+/* Setup and sign-in keep the stepper short: later steps are labels only. */
+.cx-steps--tight {
+  margin-top: 18px;
+  gap: 10px;
+}
+.cx-step__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.cx-step__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--t-85);
+}
+.cx-step__detail {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--t-55);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.cx-step--pending .cx-step__label {
+  color: var(--t-45);
+}
+.cx-step--pending .cx-step__detail {
+  color: var(--t-35);
+}
+.cx-step--problem .cx-step__detail {
+  color: var(--warn-text);
+}
+
+.cx-help {
+  margin-top: 18px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-soft);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--t-70);
+}
+
+.cx-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 20px;
+}
+.cx-primary {
+  flex: 1;
+  width: auto;
+}
+.cx-link {
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--acc-link);
+}
+.cx-link:hover {
+  color: var(--acc-link-hover);
+}
+
+.cx-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-soft);
+}
+.cx-resume {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.cx-resume__text {
+  min-width: 0;
+}
+.cx-resume__eyebrow {
+  font-size: 9.5px;
+  letter-spacing: 0.2em;
+  color: var(--t-45);
+}
+.cx-resume__track {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--t-70);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cx-continue {
+  flex: none;
+  font-size: 11.5px;
+  color: var(--t-55);
+}
+.cx-continue:hover {
+  color: var(--t-85);
+}
+
+/* ---- First-time setup and sign-in ---------------------------------------- */
+
+.cx-lead {
+  margin: 16px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--t-70);
+}
+.cx-lead b,
+.cx-howto b,
+.cx-help b {
+  font-weight: 600;
+  color: var(--t-85);
+}
+.cx-note {
+  margin: 10px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--t-45);
+}
+.cx-note--warn {
+  color: var(--warn-text);
+}
+.cx-error {
+  margin-top: 10px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--danger-text);
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* The dashboard walkthrough: numbered, each number in a small ring. */
+.cx-howto {
+  list-style: none;
+  counter-reset: howto;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.cx-howto > li {
+  counter-increment: howto;
+  position: relative;
+  padding-left: 26px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--t-70);
+}
+.cx-howto > li::before {
+  content: counter(howto);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 1px solid var(--border-mid);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 15px;
+  text-align: center;
+  color: var(--acc-chip);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A link-styled button that sits inside running text. */
+.cx-inline {
+  display: inline;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--acc-link);
+  white-space: nowrap;
+}
+.cx-inline:hover {
+  color: var(--acc-link-hover);
+}
+
+.cx-copy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 32px;
+  margin-top: 6px;
+  padding: 0 4px 0 11px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid var(--border-soft);
+}
+.cx-copy__text {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--acc-lyric);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.cx-copy__btn {
+  flex: none;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--acc-link);
+  background: var(--acc-btn-bg);
+}
+.cx-copy__btn:hover {
+  color: var(--acc-link-hover);
+  background: var(--acc-btn-bg-hover);
+}
+
+.cx-field {
+  display: flex;
+  gap: 8px;
+  margin-top: 7px;
+}
+.cx-input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--acc-lyric);
+}
+.cx-input::placeholder {
+  font-family: var(--font-ui);
+  color: var(--t-35);
+}
+.cx-input:focus {
+  border-color: var(--acc-ring);
+  box-shadow: 0 0 0 3px var(--acc-ring-soft);
+  outline: none;
+}
+.cx-save {
+  flex: none;
+  width: auto;
+  height: 38px;
+  padding: 0 18px;
+  font-size: 12.5px;
+}
+
+.cx-help--warn {
+  border-color: rgba(240, 181, 107, 0.28);
+  background: rgba(240, 181, 107, 0.07);
+}
+.cx-help__para {
+  display: block;
+  margin-top: 7px;
+}
+.cx-help__raw {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--t-85);
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* What to do about Spotify's error page while the browser is out. */
+.cx-tips {
+  margin-top: 14px;
+  padding: 11px 12px 12px;
+  border-radius: 9px;
+  border: 1px dashed var(--border-mid);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--t-58);
+}
+.cx-tips__head {
+  font-weight: 600;
+  color: var(--t-85);
+}
+.cx-tips__code {
+  margin-top: 9px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--warn-text);
+}
+.cx-tips__fix {
+  margin-top: 2px;
+}

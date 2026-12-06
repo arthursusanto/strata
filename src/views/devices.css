@@ -1,0 +1,73 @@
+/* Device rows render inside the settings panel (Playback); only the row
+   and note skins below are used. */
+.dev-pop__note {
+  font-size: 11.5px;
+  color: var(--t-45);
+  padding: 8px 16px 12px;
+  line-height: 1.5;
+}
+/* Transfer targets are real <button>s; the active and restricted rows are
+   plain rows (nothing to do there). */
+.dev-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 10px 16px;
+  text-align: left;
+  cursor: pointer;
+}
+.dev-row--inert {
+  cursor: default;
+}
+.dev-row--inert:hover {
+  background: transparent;
+}
+.dev-row:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.dev-row--active {
+  background: var(--acc-row-bg);
+  cursor: default;
+}
+.dev-row--active:hover {
+  background: var(--acc-row-bg);
+}
+.dev-row__main {
+  flex: 1;
+  min-width: 0;
+}
+.dev-row__name {
+  font-size: 12.5px;
+  color: var(--t-85);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dev-row__name--active {
+  font-weight: 600;
+  color: var(--acc-lyric);
+}
+.dev-row__type {
+  font-size: 10.5px;
+  color: var(--t-45);
+}
+.dev-row__badge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: var(--ok);
+}
+.dev-row__transfer {
+  font-size: 10.5px;
+  color: var(--acc-link);
+}
+.dev-pop__start {
+  color: var(--acc-link);
+  cursor: pointer;
+  font-size: 10.5px;
+}
+.dev-pop__start:hover {
+  color: var(--acc-link-hover);
+}

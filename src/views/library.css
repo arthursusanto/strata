@@ -1,0 +1,235 @@
+/* Library overlay — 880×620 glass panel, centered. Zoomed
+   with the chrome: 880×620 at the default window, up to 1.5× on big ones,
+   and on small windows (zoom 1) the `100% - 64px` bound keeps it inside the
+   frame. The Spotify page panel (spotify-view.css) shares this shell. */
+.lib-panel {
+  position: absolute;
+  zoom: var(--chrome);
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(880px, calc(100% - 64px));
+  height: min(620px, calc(100% - 64px));
+  z-index: 15;
+  border-radius: 18px;
+  background: var(--overlay-glass);
+  backdrop-filter: blur(40px) saturate(1.2);
+  -webkit-backdrop-filter: blur(40px) saturate(1.2);
+  border: 1px solid var(--border-mid);
+  box-shadow: 0 34px 100px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: st-settle-up var(--dur-fast) var(--ease-settle);
+}
+.lib-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 28px 0;
+  flex: none;
+}
+.lib-panel__title {
+  font-size: 20px;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: -0.01em;
+}
+.lib-panel__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.07);
+  cursor: pointer;
+  color: var(--t-70);
+  font-size: 13px;
+}
+.lib-panel__close:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.lib-panel__body {
+  padding: 18px 28px 26px;
+  overflow-y: auto;
+}
+
+/* Hero row */
+.lib-hero {
+  display: flex;
+  gap: 16px;
+}
+.lib-dj {
+  flex: 1.4;
+  position: relative;
+  height: 140px;
+  border-radius: 13px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  text-align: left;
+  transition: border-color var(--dur-fast) ease;
+}
+.lib-dj:hover {
+  border-color: rgba(174, 228, 255, 0.5);
+}
+.lib-dj__art {
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(from 220deg at 40% 60%, #1a4d75 0 30%, #3b2f7d 30% 62%, #0f6f8f 62% 100%);
+}
+.lib-dj__glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(70% 70% at 70% 20%, rgba(174, 228, 255, 0.45), transparent 65%);
+}
+.lib-dj__text {
+  position: absolute;
+  left: 18px;
+  bottom: 14px;
+}
+.lib-dj__name {
+  font-size: 24px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.04em;
+}
+.lib-dj__sub {
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.75);
+}
+.lib-dj__play {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+}
+.lib-liked {
+  flex: 1;
+  position: relative;
+  height: 140px;
+  border-radius: 13px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 1px solid var(--border-soft);
+  text-align: left;
+  transition: border-color var(--dur-fast) ease;
+}
+.lib-liked:hover {
+  border-color: rgba(174, 228, 255, 0.4);
+}
+.lib-liked__bg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(150deg, #3b2f7d 0%, #173a5e 60%, #0a1c30 100%);
+}
+.lib-liked__diamond {
+  position: absolute;
+  left: 18px;
+  top: 16px;
+  width: 16px;
+  height: 16px;
+  background: var(--acc-chip);
+  opacity: 0.9;
+  transform: rotate(45deg);
+  border-radius: 3px;
+}
+.lib-liked__name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+}
+.lib-liked__sub {
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* Playlists grid */
+/* The panel takes focus as a dialog; the ring belongs on its controls. */
+.lib-panel:focus-visible {
+  outline: none;
+}
+.lib-section {
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  color: rgba(255, 255, 255, 0.4);
+  margin: 24px 0 12px;
+}
+/* "75 of 130" while a listing is only partly loaded. */
+.lib-section__count {
+  margin-left: 10px;
+  letter-spacing: 0;
+  color: var(--t-35);
+  font-variant-numeric: tabular-nums;
+}
+.lib-more {
+  margin-top: 14px;
+}
+.lib-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+@media (max-width: 900px) {
+  .lib-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.lib-tile {
+  cursor: pointer;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  text-align: left;
+  transition: background var(--dur-fast) ease;
+}
+.lib-tile:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.lib-tile__name {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #fff;
+  margin-top: 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lib-tile__count {
+  font-size: 10.5px;
+  color: var(--t-45);
+  margin-top: 2px;
+}
+.lib-empty {
+  font-size: 12px;
+  color: var(--t-42);
+  padding: 18px 4px;
+}
+
+.lib-retry {
+  color: var(--acc-link);
+  cursor: pointer;
+  font-size: 12px;
+}
+.lib-retry:hover {
+  color: var(--acc-link-hover);
+}
+.lib-retry:disabled {
+  color: var(--t-42);
+  cursor: default;
+}
+
+/* Viewport-wide swallow layer under a context menu (a house catch layer). */
+.menu-catch {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+}

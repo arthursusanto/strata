@@ -1,0 +1,49 @@
+/* The crash-recovery card (App.tsx CrashGuard): a centred glass card over
+   the ambient wash. First-time setup and sign-in live on the connection
+   page (ConnectScreen.tsx, connect.css). */
+.ob-center {
+  position: absolute;
+  zoom: var(--chrome); /* the card scales with the chrome */
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ob-card {
+  position: relative;
+  width: 430px;
+  padding: 34px 36px 30px;
+  border-radius: 16px;
+  background: var(--card-glass);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+  animation: st-settle-up var(--dur-mid) var(--ease-settle);
+}
+
+.ob-title {
+  font-size: 23px;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: -0.01em;
+}
+.ob-explainer {
+  font-size: 12.5px;
+  color: var(--t-55);
+  line-height: 1.6;
+  margin-top: 8px;
+}
+.ob-continue {
+  margin-top: 24px;
+}
+.ob-link {
+  display: inline-block;
+  font-size: 11px;
+  color: var(--acc-link);
+  margin-top: 8px;
+}
+.ob-link:hover {
+  color: var(--acc-link-hover);
+}

@@ -1,0 +1,169 @@
+/* Transport bar — full-width, bottom scrim. Zoomed with the chrome (the
+   icons are fixed-size SVGs, so a zoom is what scales the whole cluster as
+   one); its designed height is global.css's --transport-h. */
+.transport {
+  position: absolute;
+  zoom: var(--chrome);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 7;
+  padding: 12px 32px 18px;
+  background: linear-gradient(180deg, transparent, rgba(6, 9, 15, 0.6) 40%);
+  transition: opacity var(--dur-mid) ease;
+}
+.transport--disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* Scrub row */
+.scrub {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 9px;
+}
+.scrub__time {
+  font-size: 10.5px;
+  color: var(--t-55);
+  font-variant-numeric: tabular-nums;
+  min-width: 34px;
+  text-align: center;
+}
+.scrub__hit {
+  flex: 1;
+  height: 12px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+}
+/* Seeking refused (restricted device / disallowed action). */
+.scrub__hit--off {
+  cursor: default;
+  opacity: 0.5;
+}
+.scrub__track {
+  width: 100%;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 2px;
+  position: relative;
+}
+.scrub__fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--acc-fill);
+  border-radius: 2px;
+}
+.scrub__thumb {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fff;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+/* Controls row */
+.transport__controls {
+  display: flex;
+  align-items: center;
+}
+.transport__cluster {
+  display: flex;
+  align-items: center;
+}
+/* Shuffle/repeat anchor the left edge, volume the right (owner: the
+   hug-the-center experiment didn't land). */
+.transport__cluster--left {
+  flex: 1;
+  gap: 15px;
+}
+.transport__cluster--center {
+  gap: 24px;
+}
+.transport__cluster--right {
+  flex: 1;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.transport__mini {
+  position: relative;
+  display: flex;
+  cursor: pointer;
+}
+/* Dead-session (cached) mode: secondary controls have nothing to act on. */
+.transport button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.transport__vol {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* Volume-less Connect targets (and cached mode): keep layout, dim the
+   control. It stays hoverable so its title can say why. */
+.transport__vol--off {
+  opacity: 0.35;
+}
+.transport__vol--off .vol__hit {
+  cursor: default;
+}
+.transport__repeat-one {
+  position: absolute;
+  right: -5px;
+  top: -4px;
+  font-size: 7px;
+  font-weight: 700;
+  color: var(--acc-fill);
+}
+.transport__skip {
+  display: flex;
+  cursor: pointer;
+}
+.transport__play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  transition: background var(--dur-fast) ease;
+}
+.transport__play:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+/* Volume — the bottom-right's only control now, so it gets real width
+   (120px: between the original 70 and the too-wide 170). */
+.vol__hit {
+  width: 120px;
+  height: 12px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+}
+.vol__track {
+  width: 100%;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.14);
+  position: relative;
+}
+.vol__fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.65);
+  border-radius: 2px;
+}

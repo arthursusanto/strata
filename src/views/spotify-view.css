@@ -1,0 +1,65 @@
+/* Spotify page view — an embedded open.spotify.com page, full-bleed. The
+   page is a native child webview over `.spotify-stage`; the panel around it
+   is only a hairline of liquid glass at the window's edge, in the style of
+   the page's floating close button. No header, no title strip: the page
+   carries its own close button and search box (spotify_view.js), and while
+   it is open App hides everything else — the canvas, the top bar, the window
+   controls (closing the page brings them back). */
+
+/* Window px throughout (no chrome zoom): a hairline stays a hairline on a
+   4K panel, and the page — which rounds its own corners (spotify_view.js
+   masks its body to 6px) — sees the same numbers. The panel floats a margin
+   in from the window's edges (owner: edge to edge read as too large), over
+   the album-coloured backdrop; the top margin keeps the drag strip usable. */
+.spotify-panel {
+  --sp-margin: clamp(16px, 3vmin, 40px); /* window edge → panel */
+  --sp-bezel: 4px; /* panel edge → page */
+  --sp-page-r: 6px; /* page corners — keep equal to spotify_view.js */
+  zoom: 1;
+  inset: var(--sp-margin);
+  width: auto;
+  height: auto;
+  transform: none;
+  border: none;
+  border-radius: calc(var(--sp-page-r) + var(--sp-bezel)); /* concentric with the page */
+  /* The close button's glass, as a ring round the page: a light tint over
+     the album-coloured backdrop, saturation lifted through it, a specular
+     top rim and a soft inner hairline. Static — composited once. */
+  background:
+    radial-gradient(90% 60% at 50% 0%, var(--acc-ring-soft), transparent 72%),
+    rgba(30, 32, 38, 0.42);
+  backdrop-filter: blur(14px) saturate(1.8);
+  -webkit-backdrop-filter: blur(14px) saturate(1.8);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 24px 70px rgba(0, 0, 0, 0.45);
+  animation: none;
+}
+
+/* The rect handed to the child webview. Nothing renders inside it — the OS
+   composites the page on top — so it only holds the space. The webview is
+   transparent until the page paints (and behind its load veil), so this card
+   is what shows then: Spotify's own background, seated in the glass by a
+   faint hairline. Its corners curve 1px wider than the page's mask: under
+   the page's antialiased curve there must be glass, not card, or the card
+   darkens those edge pixels into a dark fringe round a bright page header
+   (seen natively at 100% and 150%). */
+.spotify-stage {
+  flex: 1;
+  min-height: 0;
+  margin: var(--sp-bezel);
+  border-radius: calc(var(--sp-page-r) + 1px);
+  background: #121212;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Only ever seen when the webview failed to come up — otherwise the page is
+   painted over this. */
+.spotify-failed {
+  font-size: 12.5px;
+  color: var(--t-55);
+}

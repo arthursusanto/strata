@@ -1,0 +1,92 @@
+[package]
+name = "strata"
+version = "0.1.0"
+description = "A custom GUI layer over Spotify"
+authors = ["Arthur Susanto"]
+license = "MIT"
+edition = "2021"
+
+[lib]
+# The lib name is kept distinct from the bin name; on Windows a shared name
+# causes a linker conflict (see rust-lang/cargo#8519).
+name = "strata_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# `unstable` unlocks multi-webview windows (`Window::add_child`), which is how
+# the Spotify page view is embedded inside the main window instead of a
+# second app window. Those APIs can move between releases, so Cargo.lock is
+# the pin that matters here — re-test the Spotify page view after any
+# `cargo update` of tauri.
+tauri = { version = "2.11", features = ["unstable"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Async runtime + HTTP for the OAuth flow and Spotify Web API calls.
+tokio = { version = "1", features = ["full"] }
+reqwest = { version = "0.12", features = ["json", "cookies", "gzip", "brotli", "deflate"] }
+# The Spotify desktop client's interface page over the DevTools protocol
+# (desktop_view.rs): a plain ws:// connection on the loopback.
+tokio-tungstenite = "0.30"
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+
+# PKCE: crypto-random verifier + SHA-256 challenge, base64url-encoded.
+sha2 = "0.10"
+base64 = "0.22"
+rand = "0.8"
+
+url = "2"
+webbrowser = "1"
+thiserror = "1"
+dotenvy = "0.15"
+
+[dev-dependencies]
+# `test-util` pauses tokio's clock so timing tests (cooldowns, nudges) run
+# instantly and deterministically.
+tokio = { version = "1", features = ["full", "test-util"] }
+
+# Second launch focuses the existing window instead of opening another app.
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-single-instance = "2"
+# Remembers window position/size across launches (Tauri doesn't by default).
+tauri-plugin-window-state = "2"
+
+# --- Platform-specific: secure token storage --------------------------------
+# The OS keychain differs per platform. Only Windows is wired up right now;
+# macOS/Linux add their own `keyring` feature here when those targets land.
+# This mirrors the PlatformAdapter seam in `src/platform/`.
+[target.'cfg(windows)'.dependencies]
+# Raw WebView2 access for one job: stamping an expiry onto Spotify's session
+# cookies so the embedded page's login survives a restart (see spotify_view.rs).
+# Version tracks the one wry already links, so the COM types unify.
+webview2-com = "0.38"
+keyring = { version = "3", features = ["windows-native"] }
+# Win32 for the managed hidden Spotify: job object (kill-on-close), process
+# snapshots (ownership checks), and window hiding. Featured tightly on purpose.
+windows = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_System_Threading",
+    "Win32_System_JobObjects",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_UI_WindowsAndMessaging",
+    # WASAPI loopback for the energy-reactive backdrop.
+    "Win32_Media_Audio",
+    "Win32_Media_Multimedia",
+    "Win32_System_Com",
+    "Win32_System_Variant",
+    # The desktop client's window inside Strata's (desktop_view.rs): a host
+    # child window with a rounded clip, and keyboard focus handed across.
+    "Win32_Graphics_Gdi",
+    "Win32_System_LibraryLoader",
+    "Win32_UI_Input_KeyboardAndMouse",
+    # ...and the client bringing its own window forward, watched.
+    "Win32_UI_Accessibility",
+    # Spotify's play state in the system media controls (media_session.rs).
+    "Foundation",
+    "Foundation_Collections",
+    "Media_Control",
+] }

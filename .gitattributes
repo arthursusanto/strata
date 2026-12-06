@@ -1,0 +1,14 @@
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.icns binary
+*.exe binary
+
+# Kept out of the public snapshot (git archive drops these).
+docs/*.md export-ignore
+AUDIT_2026-09-09.md export-ignore
+FINDINGS.md export-ignore
+design_handoff_strata_gui/README.md export-ignore
+scripts/audit-secret-inventory.py export-ignore
+AGENTS.md export-ignore
+CLAUDE.md export-ignore
